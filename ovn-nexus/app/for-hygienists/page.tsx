@@ -1,6 +1,7 @@
 import { CampaignLink } from "@/components/campaign-link";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -19,11 +20,12 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/reveal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/for-hygienists",
   title: "For Hygienists — OVN Nexus",
   description:
     "Dental hygienists spend more face-to-face time with the average patient each year than that patient's primary care physician. OVN Nexus is the research, education, and certification pathway that turns that hour into the highest-leverage preventive-medicine encounter in healthcare.",
-};
+});
 
 export default function ForHygienistsPage() {
   return (

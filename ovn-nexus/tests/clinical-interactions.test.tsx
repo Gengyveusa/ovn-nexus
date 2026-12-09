@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { EvidenceExplorer } from "@/components/clinical/evidence-explorer";
 import { ShareBrief } from "@/components/clinical/share-brief";
 
@@ -19,6 +19,46 @@ describe("a clinician exploring and sharing the brief", () => {
     expect(screen.queryByText(/0.43 percentage points/)).toBeNull();
     expect(screen.getByRole("link", { name: /Experimental study/ }).getAttribute("href")).toBe("https://doi.org/10.3389/fcimb.2022.925435");
     expect(screen.getAllByRole("button").filter(button => button.getAttribute("aria-pressed") === "true")).toHaveLength(1);
+  });
+
+  it("lets keyboard users move between pathways without leaving the controls", () => {
+    render(<EvidenceExplorer />);
+    const vascular = screen.getByRole("button", { name: /Vascular/ });
+    const metabolic = screen.getByRole("button", { name: /Metabolic/ });
+    const neural = screen.getByRole("button", { name: /Neural/ });
+
+    vascular.focus();
+    fireEvent.keyDown(vascular, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(metabolic);
+    expect(metabolic.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("region", { name: /A measurable effect/ }).getAttribute("aria-live")).toBe("polite");
+
+    fireEvent.keyDown(metabolic, { key: "End" });
+    expect(document.activeElement).toBe(neural);
+    expect(screen.getByRole("region", { name: /An intriguing mechanism/ })).toBeTruthy();
+
+    fireEvent.keyDown(neural, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(vascular);
+    fireEvent.keyDown(vascular, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(neural);
+    fireEvent.keyDown(neural, { key: "Home" });
+    expect(document.activeElement).toBe(vascular);
+    expect(vascular.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("keeps controls connected to their own evidence when more than one explorer is present", () => {
+    render(<><EvidenceExplorer /><EvidenceExplorer /></>);
+    const [first, second] = screen.getAllByRole("group", { name: "Explore the evidence" });
+    const firstNeural = within(first).getByRole("button", { name: /Neural/ });
+    const secondVascular = within(second).getByRole("button", { name: /Vascular/ });
+    const firstDetail = firstNeural.getAttribute("aria-controls")!;
+    const secondDetail = secondVascular.getAttribute("aria-controls")!;
+
+    expect(firstDetail).not.toBe(secondDetail);
+    fireEvent.click(firstNeural);
+    expect(document.getElementById(firstDetail)?.textContent).toContain("Mouse and cell findings");
+    expect(document.getElementById(secondDetail)?.textContent).toContain("Endothelial function is an intermediate measure");
+    expect(secondVascular.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("copies the public canonical link, not the preview URL", async () => {

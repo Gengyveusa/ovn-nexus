@@ -1,6 +1,7 @@
 import { CampaignLink } from "@/components/campaign-link";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, ExternalLink, GraduationCap, Stethoscope, FlaskConical, Heart } from "lucide-react";
@@ -8,11 +9,12 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/reveal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/about",
   title: "About — OVN Nexus",
   description:
     "About OVN Nexus and S. Thaddeus Connelly, DDS, MD, PhD, FACS — the clinician-scientist behind the Oral-Vascular-Neural research framework, the Oral Health Bulletin, and Gengyve USA.",
-};
+});
 
 export default function AboutPage() {
   return (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, ExternalLink, Calendar, BookOpen } from "lucide-react";
@@ -7,17 +8,12 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getAllEditions, getSeriesList, formatDate } from "@/lib/bulletin";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/blog",
   title: "The Oral Health Bulletin — OVN Nexus",
   description:
     "Weekly clinical-science writing on the oral-vascular-neural axis by S. Thaddeus Connelly, DDS, MD, PhD, FACS. Biofilm ecology, OMV biology, systemic immune signaling, and the next epoch of periodontal medicine.",
-  openGraph: {
-    title: "The Oral Health Bulletin — OVN Nexus",
-    description:
-      "Weekly clinical-science writing on the oral-vascular-neural axis.",
-    type: "website",
-  },
-};
+});
 
 export default function BlogIndexPage() {
   const editions = getAllEditions();

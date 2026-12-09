@@ -1,0 +1,147 @@
+.explorer {
+  isolation: isolate;
+}
+
+.explorer .map {
+  background-image: radial-gradient(ellipse at 50% 30%, #3d636340, transparent 70%);
+}
+
+.orbit::after {
+  position: absolute;
+  inset: -12px;
+  border: 1px solid #dca385;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  animation: orbitTrace 850ms ease-out both;
+}
+
+.branches svg {
+  overflow: visible;
+}
+
+.branches .inactivePath {
+  stroke: #a3b7a8;
+  opacity: .38;
+}
+
+.branches .activePath {
+  stroke: #f1bd9c;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: tracePath 650ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.branches .activeNode {
+  fill: #f1bd9c;
+  stroke: #18383a;
+  stroke-width: 1.5;
+  stroke-dasharray: none;
+  animation: revealNode 250ms 250ms ease-out both;
+}
+
+.explorer .options button {
+  position: relative;
+  transition: background 220ms ease, color 220ms ease, border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+}
+
+.options button[aria-pressed="true"] {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px #0b25252b;
+}
+
+.options button:focus-visible {
+  outline: 2px solid #f1bd9c;
+  outline-offset: 5px;
+}
+
+.options button svg {
+  transition: transform 220ms ease;
+}
+
+.options button[aria-pressed="true"] svg {
+  transform: scale(1.08);
+}
+
+.detail {
+  position: relative;
+}
+
+.content {
+  animation: revealEvidence 320ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.content > p {
+  color: var(--c-muted);
+  font-size: 15px;
+}
+
+.detailTopline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.progress i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d5d8ce;
+}
+
+.progress i[data-active="true"] {
+  background: #9e523b;
+}
+
+@media (hover: hover) {
+  .options button:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes tracePath {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes revealNode {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes orbitTrace {
+  from { opacity: .65; transform: scale(.85); }
+  to { opacity: 0; transform: scale(1.2); }
+}
+
+@keyframes revealEvidence {
+  from { opacity: .3; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explorer *,
+  .explorer *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .orbit::after {
+    display: none;
+  }
+
+  .options button,
+  .options button[aria-pressed="true"],
+  .options button[aria-pressed="true"] svg {
+    transform: none;
+  }
+}

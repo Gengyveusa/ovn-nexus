@@ -2,6 +2,7 @@ import { CampaignLink } from "@/components/campaign-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
@@ -15,11 +16,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ module: string }> }): Promise<Metadata> {
   const data = getModule((await params).module);
   if (!data) return { title: "Not found — OVN Nexus" };
-  return {
+  return pageMetadata({
+    path: `/education/${data.meta.slug}`,
     title: `${data.meta.title} — OVN Nexus Education`,
     description: data.meta.summary,
-    openGraph: { title: data.meta.title, description: data.meta.summary, type: "article" },
-  };
+    type: "article",
+  });
 }
 
 const TIER_LEGEND = [

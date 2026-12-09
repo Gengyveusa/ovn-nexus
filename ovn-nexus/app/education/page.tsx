@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { Button } from "@/components/ui/button";
-import { BookOpen, ArrowRight, Clock, Boxes, Atom, LineChart } from "lucide-react";
+import { BookOpen, ArrowRight, ArrowUpRight, Clock, Boxes, Atom, LineChart } from "lucide-react";
 import { getSeriesGroups, tierClass, tierLabel } from "@/lib/education/loader";
 
-export const metadata: Metadata = {
-  title: "Oral–Systemic Education — OVN Nexus by Gengyve",
+export const metadata: Metadata = pageMetadata({
+  path: "/education",
+  title: "Oral-Systemic Education for Dental Teams | OVN Nexus",
   description:
-    "The deepest, most honest education on the oral–systemic connection — from why your mouth is your body's early-warning system to the frontier science. Written for clinicians and the curious alike.",
-};
+    "Explore oral-systemic science through concise education modules for clinicians and the curious. Understand the evidence, its limits, and the questions for practice.",
+});
 
 const TOOLS = [
   { icon: Boxes, name: "The OVN Atlas", desc: "A 3-D body-map of how oral signals reach the artery, brain, and liver.", href: "https://ovnnexus.org/ovn_atlas.html" },
@@ -20,152 +21,112 @@ const TOOLS = [
 
 export default function EducationPage() {
   const groups = getSeriesGroups();
+  const moduleCount = groups.reduce((count, group) => count + group.modules.length, 0);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="public-editorial">
       <SiteHeader active="education" />
-
-      <main id="main-content" className="flex-1">
-        {/* ── Hero ─────────────────────────────────────────────── */}
-        <section className="bg-aurora">
-          <div className="container py-20 sm:py-28 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-5">
-              The research arm of Gengyve
+      <main id="main-content">
+        <section className="editorial-wrap editorial-hero education-hero">
+          <div>
+            <span className="editorial-eyebrow">The reading room / Oral-systemic education</span>
+            <h1>Understand the science.<br /><em>Bring it to practice.</em></h1>
+            <p className="editorial-lead">
+              Explore the oral–systemic connection, one clinical question at a time.
+              Read the evidence, understand its limits, and build a more informed conversation.
             </p>
-            <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl leading-[1.08] text-balance">
-              No one explains the oral–systemic connection{" "}
-              <span className="text-primary">this deeply.</span>
-            </h1>
-            <p className="mx-auto mt-7 max-w-2xl text-lg text-muted-foreground leading-relaxed text-balance">
-              Curated from Dr. S. Thaddeus Connelly&apos;s <em>Oral Health Bulletin</em> — written for
-              clinicians <em>and</em> the curious. Every claim is tagged by how strong the evidence
-              actually is. That honesty is the point.
-            </p>
-            <div className="mt-4 text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">S. Thaddeus Connelly, DDS, MD, PhD, FACS</p>
-              <p>Full Professor, University of California, San Francisco · Founder of Gengyve</p>
+            <div className="editorial-actions">
+              <a href="#module-library" className="editorial-button">Explore the modules <ArrowRight size={16} aria-hidden="true" /></a>
+              <Link href="/for-dentists" className="editorial-text-link">Start with the clinical brief <ArrowUpRight size={15} aria-hidden="true" /></Link>
             </div>
+            <p className="editorial-caption">Written for clinicians and the curious. Evidence tiers alongside every module.</p>
+          </div>
+          <aside className="reading-room-note" aria-label="About this collection">
+            <div className="reading-room-topline"><BookOpen size={22} aria-hidden="true" /><span>A field guide to the connections</span></div>
+            <p className="reading-room-number">{String(moduleCount).padStart(2, "0")}<span>modules to explore</span></p>
+            <p>Curated from Dr. S. Thaddeus Connelly&apos;s <em>Oral Health Bulletin</em>. Every claim is tagged by how strong the evidence actually is.</p>
+            <div className="reading-room-author">
+              <strong>S. Thaddeus Connelly</strong>
+              <span>DDS · MD · PhD · FACS</span>
+              <span>Full Professor, University of California, San Francisco · Founder of Gengyve</span>
+            </div>
+          </aside>
+        </section>
+
+        <section className="editorial-wrap evidence-key" aria-labelledby="evidence-key-heading">
+          <div className="evidence-key-intro">
+            <span className="editorial-eyebrow">Read with perspective</span>
+            <h2 id="evidence-key-heading">Know the strength<br />of the evidence.</h2>
+          </div>
+          <div className="evidence-key-items">
+            <div><span className="tier-badge tier-established">Established</span><p>Well-supported by current evidence.</p></div>
+            <div><span className="tier-badge tier-supported">Supported</span><p>Preclinical or associative; not definitive.</p></div>
+            <div><span className="tier-badge tier-hypothesis">Hypothesis</span><p>A model under active test — not a claim.</p></div>
           </div>
         </section>
 
-        {/* ── Evidence-tier promise ────────────────────────────── */}
-        <section className="container -mt-6 mb-4">
-          <div className="mx-auto max-w-3xl rounded-2xl border bg-card p-6 shadow-soft">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-4 text-center">
-              We separate what is proven from what is promising
-            </p>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="flex items-start gap-2">
-                <span className="tier-badge tier-established shrink-0 mt-0.5">Established</span>
-                <span className="text-xs text-muted-foreground">Well-supported by current evidence.</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="tier-badge tier-supported shrink-0 mt-0.5">Supported</span>
-                <span className="text-xs text-muted-foreground">Preclinical / associative; not definitive.</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="tier-badge tier-hypothesis shrink-0 mt-0.5">Hypothesis</span>
-                <span className="text-xs text-muted-foreground">A model under active test — not a claim.</span>
-              </div>
-            </div>
+        <div id="module-library" className="editorial-library">
+          <div className="editorial-wrap library-heading">
+            <span className="editorial-eyebrow">The collection</span>
+            <h2>Follow your next question.</h2>
+            {groups.length > 0 && <nav className="series-navigation" aria-label="Education series">
+              {groups.map((group, index) => <a key={group.series} href={`#series-${index + 1}`}><span>{String(index + 1).padStart(2, "0")}</span>{group.series}</a>)}
+            </nav>}
           </div>
-        </section>
-
-        {/* ── Module Series ────────────────────────────────────── */}
-        {groups.length === 0 ? (
-          <section className="container py-16 text-center text-muted-foreground">
-            <p>Modules are being published. Check back shortly.</p>
-          </section>
-        ) : (
-          groups.map((group, gi) => (
-            <section key={group.series} className={`py-12 sm:py-16 ${gi % 2 === 1 ? "bg-secondary/40" : ""}`}>
-              <div className="container">
-                <div className="mb-8">
-                  <h2 className="text-2xl font-semibold tracking-tight">{group.series}</h2>
-                  <div className="mt-2 h-1 w-16 rounded-full bg-primary" />
-                </div>
-                <div className="grid gap-6 md:grid-cols-2">
-                  {group.modules.map((mod) => (
-                    <Link
-                      key={mod.slug}
-                      href={`/education/${mod.slug}`}
-                      className="group flex flex-col rounded-2xl border bg-card p-7 shadow-soft transition-shadow hover:shadow-lift"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-mono text-xs text-muted-foreground">Module {mod.module}</span>
-                        {mod.readingTime && (
-                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                            <Clock className="h-3.5 w-3.5" /> {mod.readingTime}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="mt-3 text-lg font-semibold leading-snug tracking-tight group-hover:text-primary transition-colors">
-                        {mod.title}
-                      </h3>
-                      <p className="mt-3 flex-1 text-sm text-muted-foreground leading-relaxed">{mod.summary}</p>
-                      <div className="mt-5 flex items-center justify-between">
-                        <div className="flex flex-wrap gap-1.5">
-                          {mod.tiers.map((t) => (
-                            <span key={t} className={`tier-badge ${tierClass(t)}`}>{tierLabel(t)}</span>
-                          ))}
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
-                          Read <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+          {groups.length === 0 ? (
+            <section className="editorial-wrap editorial-empty"><p>Modules are being published. Check back shortly.</p></section>
+          ) : groups.map((group, gi) => (
+            <section key={group.series} id={`series-${gi + 1}`} className="editorial-wrap module-series" aria-labelledby={`series-heading-${gi + 1}`}>
+              <div className="module-series-heading">
+                <span className="editorial-eyebrow">Series {String(gi + 1).padStart(2, "0")}</span>
+                <h3 id={`series-heading-${gi + 1}`}>{group.series}</h3>
+                <span className="editorial-caption">{group.modules.length} {group.modules.length === 1 ? "module" : "modules"}</span>
+              </div>
+              <div className="module-index">
+                {group.modules.map((mod) => (
+                  <Link key={mod.slug} href={`/education/${mod.slug}`} className="module-entry">
+                    <div className="module-entry-meta">
+                      <span>Module {String(mod.module).padStart(2, "0")}</span>
+                      {mod.readingTime && <span><Clock size={13} aria-hidden="true" />{mod.readingTime}</span>}
+                    </div>
+                    <h4>{mod.title}</h4>
+                    <p>{mod.summary}</p>
+                    <div className="module-entry-bottom">
+                      <div className="module-entry-tiers">{mod.tiers.map(t => <span key={t} className={`tier-badge ${tierClass(t)}`}>{tierLabel(t)}</span>)}</div>
+                      <span className="module-entry-read">Read <ArrowRight size={16} aria-hidden="true" /></span>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </section>
-          ))
-        )}
+          ))}
+        </div>
 
-        {/* ── Show, don't tell — the tools ─────────────────────── */}
-        <section className="container py-16 sm:py-20">
-          <div className="text-center mb-10 max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">See it, don&apos;t just read it</h2>
-            <p className="mt-3 text-muted-foreground leading-relaxed">
-              No other oral-care brand can show you this. Explore the mechanism in three interactive models.
-            </p>
+        <section className="editorial-wrap editorial-tools" aria-labelledby="tools-heading">
+          <div className="editorial-section-heading">
+            <div><span className="editorial-eyebrow">Another way to explore</span><h2 id="tools-heading">See the research<br />from a different angle.</h2></div>
+            <p>Explore the mechanisms in three interactive models. These tools open on our research site; the OVN Atlas currently requires collaborator access.</p>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {TOOLS.map((t) => (
-              <a
-                key={t.name}
-                href={t.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group rounded-2xl border bg-card p-7 shadow-soft transition-shadow hover:shadow-lift"
-              >
-                <t.icon className="h-6 w-6 text-primary" />
-                <h3 className="mt-4 font-semibold tracking-tight group-hover:text-primary transition-colors">{t.name}</h3>
-                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{t.desc}</p>
+          <div className="editorial-tool-grid">
+            {TOOLS.map((tool, index) => (
+              <a key={tool.name} href={tool.href} target="_blank" rel="noopener noreferrer" className="editorial-tool">
+                <div className="editorial-tool-top"><tool.icon size={24} aria-hidden="true" /><span>0{index + 1}</span></div>
+                <h3>{tool.name}</h3>
+                <p>{tool.desc}</p>
+                <span className="editorial-tool-access">{index === 0 ? "Collaborator access required" : "Interactive research model"}<ArrowUpRight size={16} aria-hidden="true" /></span>
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             ))}
           </div>
         </section>
 
-        {/* ── CTA ──────────────────────────────────────────────── */}
-        <section className="border-t bg-primary/5 py-14 text-center">
-          <div className="container max-w-2xl">
-            <h2 className="text-xl font-semibold mb-3">Go deeper — or bring it to your chair</h2>
-            <p className="text-sm text-muted-foreground mb-6">
-              These modules are grounded in a growing body of oral-systemic research. Explore the full
-              science, or join the professional network.
-            </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Link href="/science">
-                <Button variant="outline" size="lg">Explore the Science</Button>
-              </Link>
-              <Link href="/signup">
-                <Button size="lg">Join the Network</Button>
-              </Link>
-            </div>
+        <section className="editorial-next">
+          <div className="editorial-wrap editorial-next-inner">
+            <div><span className="editorial-eyebrow">Keep asking good questions</span><h2>Go deeper.<br />Bring it to your chair.</h2></div>
+            <div><p>These modules are grounded in a growing body of oral-systemic research. Explore the full science, or join the professional network.</p><div className="editorial-actions"><Link href="/science" className="editorial-button">Explore the science <ArrowRight size={16} aria-hidden="true" /></Link><Link href="/signup" className="editorial-text-link">Join the network <ArrowUpRight size={15} aria-hidden="true" /></Link></div></div>
           </div>
         </section>
       </main>
-
       <SiteFooter />
     </div>
   );
