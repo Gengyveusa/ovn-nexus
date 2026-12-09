@@ -1,15 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Award, ArrowRight } from "lucide-react";
 import { getAllCourseSlugs, getCourse } from "@/lib/ce/loader";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/ce",
   title: "Continuing Education — OVN Nexus by Gengyve",
   description:
     "Accredited-track CE / CME on the oral–systemic connection — for dentists, hygienists, and physicians. Evidence-tiered, from a full UCSF professor and the founder of Gengyve.",
-};
+});
 
 export default function CeHub() {
   const courses = getAllCourseSlugs().map(getCourse).filter(Boolean);

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./clinical.css";
+import "./public-editorial.css";
 import { siteGraph, jsonLd, SITE_URL } from "@/lib/structured-data";
 import { CaptureCampaign } from "@/components/campaign-link";
 
