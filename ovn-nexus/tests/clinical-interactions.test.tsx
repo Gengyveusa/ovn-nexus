@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { EvidenceExplorer } from "@/components/clinical/evidence-explorer";
 import { ShareBrief } from "@/components/clinical/share-brief";
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); window.history.replaceState({}, "", "/"); });
 
 describe("a clinician exploring and sharing the brief", () => {
   it("keeps the finding, limitation, and source together when changing pathways", () => {
@@ -61,21 +61,46 @@ describe("a clinician exploring and sharing the brief", () => {
     expect(secondVascular.getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("copies the public canonical link, not the preview URL", async () => {
+  it.each([
+    ["brief", "brief_hero", "/for-dentists"],
+    ["brief", "brief_team", "/for-dentists"],
+    ["guide", "guide_header", "/for-dentists/guide"],
+  ] as const)("copies the public %s URL from %s with fresh colleague attribution", async (resource, placement, pathname) => {
+    window.history.replaceState({}, "", "/preview?utm_source=ghost&email=reader%40example.test&token=private-test-value");
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-    render(<ShareBrief />);
-    fireEvent.click(screen.getByRole("button", { name: /Copy brief link/ }));
+    render(<ShareBrief resource={resource} placement={placement} />);
+    fireEvent.click(screen.getByRole("button", { name: `Copy ${resource} link` }));
     await waitFor(() => expect(screen.getByRole("button", { name: /Link copied/ })).toBeTruthy());
-    expect(writeText).toHaveBeenCalledWith("https://www.ovnnexus.com/for-dentists");
+    const url = new URL(writeText.mock.calls[0][0]);
+    expect(url.origin).toBe("https://www.ovnnexus.com");
+    expect(url.pathname).toBe(pathname);
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      utm_source: "colleague", utm_medium: "referral", utm_campaign: "ovn_clinical_brief", utm_content: placement,
+    });
+    expect(screen.getByRole("status").textContent).toBe(`${resource === "guide" ? "Guide" : "Brief"} link copied to clipboard.`);
   });
 
-  it("provides a selectable link when clipboard permission is unavailable", async () => {
+  it.each([["brief", "brief_hero", "/for-dentists"], ["guide", "guide_header", "/for-dentists/guide"]] as const)("provides a selectable %s referral link when clipboard permission is denied", async (resource, placement, pathname) => {
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } });
+    render(<ShareBrief resource={resource} placement={placement} />);
+    fireEvent.click(screen.getByRole("button", { name: `Copy ${resource} link` }));
+    const input = await screen.findByRole("textbox", { name: /Copy this link/ }) as HTMLInputElement;
+    const url = new URL(input.value);
+    expect(url.origin + url.pathname).toBe(`https://www.ovnnexus.com${pathname}`);
+    expect(url.searchParams.get("utm_source")).toBe("colleague");
+    expect(url.searchParams.get("utm_content")).toBe(placement);
+    fireEvent.focus(input);
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(input.value.length);
+    expect(screen.queryByRole("button", { name: /Link copied/ })).toBeNull();
+  });
+
+  it("offers the manual link when the clipboard API is unavailable", async () => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
     render(<ShareBrief />);
     fireEvent.click(screen.getByRole("button", { name: /Copy brief link/ }));
-    const input = await screen.findByRole("textbox", { name: /Copy this link/ });
-    expect((input as HTMLInputElement).value).toBe("https://www.ovnnexus.com/for-dentists");
-    expect(screen.queryByRole("button", { name: /Link copied/ })).toBeNull();
+    expect(await screen.findByRole("textbox", { name: /Copy this link/ })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Select and copy the link below.");
   });
 });

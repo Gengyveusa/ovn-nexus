@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { campaignLink, currentCampaign } from "@/lib/campaign-attribution";
 import { CampaignLink, CaptureCampaign } from "@/components/campaign-link";
+import { clinicalShareUrl } from "@/lib/clinical-sharing";
 
 vi.mock("next/navigation", () => ({ usePathname: () => window.location.pathname }));
 afterEach(() => {
@@ -14,6 +15,21 @@ afterEach(() => {
 });
 
 describe("publication to OVN to signup or store attribution", () => {
+  it("retains a colleague referral through internal navigation to newsletter signup", () => {
+    const shared = new URL(clinicalShareUrl("guide", "guide_header"));
+    window.history.replaceState({}, "", shared.pathname + shared.search);
+    render(<CaptureCampaign />);
+    window.history.replaceState({}, "", "/for-dentists");
+    render(<CampaignLink href="https://letters.ovnnexus.com/#/portal/signup" placement="dentist-letters-subscribe">Subscribe</CampaignLink>);
+    const url = new URL(screen.getByRole("link", { name: "Subscribe" }).getAttribute("href")!);
+    expect(url.hash).toBe("#/portal/signup");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      utm_source: "ovn_nexus", utm_medium: "referral", utm_campaign: "ovn_clinical_brief",
+      utm_content: "for-dentists--dentist-letters-subscribe", ovn_origin_source: "colleague",
+      ovn_origin_medium: "referral", ovn_origin_campaign: "ovn_clinical_brief", ovn_origin_content: "guide_header",
+    });
+  });
+
   it("retains an 1840 invitation across an untagged internal navigation", () => {
     window.history.replaceState({}, "", "/?utm_source=1840&utm_medium=email&utm_campaign=oral-pellicle&utm_content=letter-08");
     render(<CaptureCampaign />);
